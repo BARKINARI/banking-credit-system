@@ -1,0 +1,72 @@
+@model ApplyCreditViewModel
+@{
+    ViewData["Title"] = "Yeni Kredi Başvurusu";
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Yeni Kredi Başvurusu</h5>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Başvurulara Dön</a>
+    </div>
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        @if (Model.Customers.Count == 0)
+        {
+            <div class="alert alert-warning">
+                Kredi başvurusu yapabilmek için önce en az bir aktif
+                <a asp-controller="IndividualCustomers" asp-action="Create" class="alert-link">Bireysel</a> veya
+                <a asp-controller="CorporateCustomers" asp-action="Create" class="alert-link">Kurumsal</a> müşteri eklemelisiniz.
+            </div>
+        }
+
+        <form asp-action="Apply" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label asp-for="CustomerId" class="form-label">Müşteri</label>
+                    <select asp-for="CustomerId" class="form-select">
+                        <option value="">-- Müşteri Seçiniz --</option>
+                        @foreach (var c in Model.Customers)
+                        {
+                            <option value="@c.Id">@c.Label</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="CreditTypeId" class="form-label">Kredi Türü</label>
+                    <select asp-for="CreditTypeId" class="form-select">
+                        <option value="">-- Kredi Türü Seçiniz --</option>
+                        @foreach (var ct in Model.CreditTypes)
+                        {
+                            <option value="@ct.Id">[@ct.CustomerTypeLabel] @ct.Name (Min Skor: @ct.MinCreditScore | %@ct.BaseInterestRate.ToString("N2"))</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CreditTypeId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="RequestedAmount" class="form-label">Talep Edilen Tutar (₺)</label>
+                    <input asp-for="RequestedAmount" type="number" step="100" class="form-control" />
+                    <span asp-validation-for="RequestedAmount" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="RequestedTermMonths" class="form-label">Talep Edilen Vade (Ay)</label>
+                    <input asp-for="RequestedTermMonths" type="number" class="form-control" />
+                    <span asp-validation-for="RequestedTermMonths" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <button type="submit" class="btn btn-primary me-2" disabled="@(Model.Customers.Count == 0)">
+                    <i class="icon-base bx bx-send me-1"></i>Başvuruyu Gönder
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

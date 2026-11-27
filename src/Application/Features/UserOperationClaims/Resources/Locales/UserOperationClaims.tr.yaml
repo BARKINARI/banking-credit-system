@@ -1,0 +1,4 @@
+NotExists: Kullanici yetkisi bulunamadi.
+AlreadyExists: Kullanici bu yetkiye zaten sahip.
+UserNotExists: Yetki atanmak istenen kullanici bulunamadi.
+OperationClaimNotExists: Atanmak istenen yetki bulunamadi.

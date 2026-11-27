@@ -1,0 +1,127 @@
+@model CreditApplicationDetailDto
+@{
+    ViewData["Title"] = "Kredi Başvuru Detayı";
+    bool canDecide = Model.Status is 1 or 2;
+    bool canCancel = Model.Status == 1;
+}
+
+<div class="card mb-6">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="mb-1">@Model.CreditTypeName <span class="badge @Model.StatusBadgeClass ms-2">@Model.StatusLabel</span></h5>
+            <small class="text-body-secondary">Müşteri No: <strong>@Model.CustomerNumber</strong> • Başvuru Tarihi: @Model.ApplicationDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+        </div>
+        <div class="d-flex gap-2">
+            @if (canDecide)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Başvuruyu onaylayıp ödeme planını oluşturmak istiyor musunuz?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success">
+                        <i class="icon-base bx bx-check me-1"></i>Onayla
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="icon-base bx bx-x me-1"></i>Reddet
+                </button>
+            }
+            @if (canCancel)
+            {
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Başvuruyu iptal etmek istediğinize emin misiniz?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-secondary">İptal Et</button>
+                </form>
+            }
+            <a asp-action="Index" class="btn btn-outline-primary">Listeye Dön</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <small class="text-body-secondary d-block">Talep Tutarı</small>
+                <h5 class="mb-0">@Model.RequestedAmount.ToString("N2") ₺</h5>
+            </div>
+            <div class="col-md-2">
+                <small class="text-body-secondary d-block">Vade</small>
+                <h5 class="mb-0">@Model.RequestedTermMonths Ay</h5>
+            </div>
+            <div class="col-md-2">
+                <small class="text-body-secondary d-block">Uygulanan Faiz</small>
+                <h5 class="mb-0 text-primary">%@Model.AppliedInterestRate.ToString("N2")</h5>
+            </div>
+            <div class="col-md-2">
+                <small class="text-body-secondary d-block">Aylık Taksit</small>
+                <h5 class="mb-0 text-success">@Model.MonthlyInstallment.ToString("N2") ₺</h5>
+            </div>
+            <div class="col-md-3">
+                <small class="text-body-secondary d-block">Toplam Geri Ödeme</small>
+                <h5 class="mb-0">@Model.TotalRepaymentAmount.ToString("N2") ₺</h5>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+        {
+            <div class="alert alert-danger mt-4 mb-0">
+                <strong>Red Nedeni:</strong> @Model.RejectionReason
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Installments.Count > 0)
+{
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Oluşturulan Ödeme Planı (@Model.Installments.Count Taksit)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Taksit #</th>
+                        <th>Vade Tarihi</th>
+                        <th class="text-end">Anapara</th>
+                        <th class="text-end">Faiz</th>
+                        <th class="text-end">Taksit Tutarı</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ins in Model.Installments)
+                    {
+                        <tr>
+                            <td>@ins.InstallmentNumber</td>
+                            <td>@ins.DueDate.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">@ins.PrincipalAmount.ToString("N2") ₺</td>
+                            <td class="text-end">@ins.InterestAmount.ToString("N2") ₺</td>
+                            <td class="text-end fw-medium">@ins.TotalAmount.ToString("N2") ₺</td>
+                            <td><span class="badge bg-label-warning">@ins.StatusLabel</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Kredi Başvurusunu Reddet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="rejectionReason" class="form-label">Red Nedeni (en az 5 karakter)</label>
+                    <textarea id="rejectionReason" name="rejectionReason" class="form-control" rows="3" required minlength="5"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Reddet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

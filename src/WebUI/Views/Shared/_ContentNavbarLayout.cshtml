@@ -1,0 +1,58 @@
+@{
+    Layout = "_CommonMasterLayout";
+    ViewData["isNavbar"] ??= true;
+    ViewData["isMenu"] ??= true;
+    ViewData["isFooter"] ??= true;
+    ViewData["navbarDetached"] ??= "navbar-detached";
+    ViewData["container"] ??= "container-xxl";
+    ViewData["containerNav"] ??= "container-xxl";
+    bool isMenu = ViewData["isMenu"] is bool m ? m : true;
+}
+
+@section VendorStyles { @RenderSection("VendorStyles", required: false) }
+@section PageStyles { @RenderSection("PageStyles", required: false) }
+@section VendorScripts { @RenderSection("VendorScripts", required: false) }
+@section PageScripts { @RenderSection("PageScripts", required: false) }
+
+<div class='layout-wrapper layout-content-navbar @(isMenu ? "" : "layout-without-menu")'>
+    <div class="layout-container">
+        @if (isMenu)
+        {
+            @await Html.PartialAsync("Sections/Menu/_VerticalMenu")
+        }
+
+        <div class="layout-page">
+            @await Html.PartialAsync("Sections/Navbar/_Navbar")
+
+            <div class="content-wrapper">
+                <div class="@ViewData["container"] flex-grow-1 container-p-y">
+                    @if (TempData["SuccessMessage"] is string successMsg)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="icon-base bx bx-check-circle me-2"></i>@successMsg
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] is string errorMsg)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="icon-base bx bx-error-circle me-2"></i>@errorMsg
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </div>
+
+                @await Html.PartialAsync("Sections/Footer/_Footer")
+                <div class="content-backdrop fade"></div>
+            </div>
+        </div>
+    </div>
+
+    @if (isMenu)
+    {
+        <div class="layout-overlay layout-menu-toggle"></div>
+    }
+    <div class="drag-target"></div>
+</div>

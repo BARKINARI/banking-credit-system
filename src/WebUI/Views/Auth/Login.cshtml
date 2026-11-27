@@ -1,0 +1,72 @@
+@model LoginViewModel
+@{
+    Layout = "_BlankLayout";
+    ViewData["Title"] = "Giriş Yap";
+}
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/vendor/css/pages/page-auth.css" asp-append-version="true" />
+}
+
+<div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner">
+            <div class="card px-sm-6 px-0">
+                <div class="card-body">
+                    <div class="app-brand justify-content-center mb-6">
+                        <a href="/" class="app-brand-link gap-2">
+                            <span class="app-brand-logo demo">@await Html.PartialAsync("_Partials/_BrandLogo")</span>
+                            <span class="app-brand-text demo text-heading fw-bold fs-4">BankingCreditSystem</span>
+                        </a>
+                    </div>
+
+                    <h4 class="mb-1">Hoş Geldiniz!</h4>
+                    <p class="mb-6">Kredi yönetim paneline erişmek için hesabınızla giriş yapın.</p>
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form asp-action="Login" method="post" class="mb-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div class="mb-6">
+                            <label asp-for="Email" class="form-label">E-posta</label>
+                            <input asp-for="Email" class="form-control" placeholder="admin@bankingcredit.com" autofocus />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-6 form-password-toggle">
+                            <label asp-for="Password" class="form-label">Şifre</label>
+                            <div class="input-group input-group-merge">
+                                <input asp-for="Password" class="form-control" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
+                                <span class="input-group-text cursor-pointer"><i class="icon-base bx bx-hide"></i></span>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-6">
+                            <div class="form-check mb-0">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label">Beni Hatırla</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <button class="btn btn-primary d-grid w-100" type="submit">Giriş Yap</button>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-info py-2 px-3 small mb-4">
+                        <strong>Varsayılan Admin:</strong><br />
+                        <code>admin@bankingcredit.com</code> / <code>Admin123!ChangeMe</code>
+                    </div>
+
+                    <p class="text-center mb-0">
+                        <span>Hesabınız yok mu?</span>
+                        <a asp-action="Register"><span>Yeni hesap oluştur</span></a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

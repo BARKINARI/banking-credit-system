@@ -1,0 +1,75 @@
+@using System.Security.Claims
+@{
+    string userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.Identity?.Name ?? "Kullanıcı";
+    string roles = string.Join(", ", User.FindAll(ClaimTypes.Role).Select(r => r.Value));
+    if (string.IsNullOrWhiteSpace(roles)) roles = "Standart Kullanıcı";
+    string initial = userEmail.Length > 0 ? userEmail[0].ToString().ToUpperInvariant() : "B";
+}
+
+<div class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+        <i class="icon-base bx bx-menu bx-md"></i>
+    </a>
+</div>
+
+<div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+    <div class="navbar-nav align-items-center me-auto">
+        <div class="nav-item d-flex align-items-center">
+            <span class="badge bg-label-primary me-2">nArchitecture 2.0</span>
+            <span class="text-body-secondary d-none d-md-inline">Bankacılık Kredi Yönetim Sistemi</span>
+        </div>
+    </div>
+
+    <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+        <li class="nav-item me-3 d-none d-sm-block">
+            <a asp-controller="CreditApplications" asp-action="Apply" class="btn btn-sm btn-primary">
+                <i class="icon-base bx bx-plus me-1"></i>Yeni Kredi Başvurusu
+            </a>
+        </li>
+
+        <li class="nav-item navbar-dropdown dropdown-user dropdown">
+            <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
+                <div class="avatar avatar-online">
+                    <span class="avatar-initial rounded-circle bg-label-primary fw-bold">@initial</span>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <div class="dropdown-item">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0 me-3">
+                                <div class="avatar avatar-online">
+                                    <span class="avatar-initial rounded-circle bg-label-primary fw-bold">@initial</span>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0">@userEmail</h6>
+                                <small class="text-body-secondary">@roles</small>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li><div class="dropdown-divider my-1"></div></li>
+                <li>
+                    <a class="dropdown-item" asp-controller="CreditApplications" asp-action="Calculate">
+                        <i class="icon-base bx bx-calculator icon-md me-3"></i><span>Kredi Hesapla</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="Users" asp-action="Index">
+                        <i class="icon-base bx bx-shield-quarter icon-md me-3"></i><span>Yetki Yönetimi</span>
+                    </a>
+                </li>
+                <li><div class="dropdown-divider my-1"></div></li>
+                <li>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="icon-base bx bx-power-off icon-md me-3"></i><span>Çıkış Yap</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>

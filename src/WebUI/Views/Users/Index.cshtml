@@ -1,0 +1,90 @@
+@model UsersManagementViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar & Roller";
+    Dictionary<int, string> claimMap = Model.Claims.ToDictionary(c => c.Id, c => c.Name);
+}
+
+<div class="row g-6">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Kullanıcılar ve Atanan Yetkiler</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>E-posta</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>Yetkiler (RBAC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            var assigned = Model.UserClaims.Where(uc => uc.UserId == user.Id).ToList();
+                            <tr>
+                                <td class="fw-medium">@user.Email</td>
+                                <td>@user.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (assigned.Count == 0)
+                                    {
+                                        <span class="text-body-secondary small">Yetki atanmamış</span>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var uc in assigned)
+                                        {
+                                            string claimName = claimMap.TryGetValue(uc.OperationClaimId, out string? n) ? n : $"#{uc.OperationClaimId}";
+                                            <form asp-action="RemoveClaim" asp-route-id="@uc.Id" method="post" class="d-inline me-1 mb-1">
+                                                @Html.AntiForgeryToken()
+                                                <span class="badge bg-label-primary">
+                                                    @claimName
+                                                    <button type="submit" class="btn-close ms-1" style="font-size: 0.55rem;" title="Yetkiyi kaldır"></button>
+                                                </span>
+                                            </form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Kullanıcıya Yetki Ata</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AssignClaim" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-4">
+                        <label class="form-label">Kullanıcı</label>
+                        <select name="userId" class="form-select" required>
+                            @foreach (var u in Model.Users)
+                            {
+                                <option value="@u.Id">@u.Email</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Yetki (Operation Claim)</label>
+                        <select name="operationClaimId" class="form-select" required>
+                            @foreach (var c in Model.Claims)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="icon-base bx bx-plus-circle me-1"></i>Yetki Ata
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

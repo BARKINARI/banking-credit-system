@@ -1,0 +1,4 @@
+UserDontExists: Kullanici bulunamadi.
+PasswordDontMatch: Sifre hatali.
+RefreshDontExists: Yenileme tokeni bulunamadi.
+InvalidRefreshToken: Gecersiz yenileme tokeni.

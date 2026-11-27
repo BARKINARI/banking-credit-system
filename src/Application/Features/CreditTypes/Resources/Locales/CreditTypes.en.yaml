@@ -1,0 +1,3 @@
+NotExists: Credit type does not exist.
+NameAlreadyExists: A credit type with this name already exists.
+HasActiveCreditApplications: A credit type with pending, under-review, or approved applications cannot be deleted. Deactivate it instead.

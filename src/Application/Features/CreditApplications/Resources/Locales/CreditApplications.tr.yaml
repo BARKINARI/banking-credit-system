@@ -1,0 +1,14 @@
+NotExists: Kredi basvurusu bulunamadi.
+CustomerNotExists: Musteri bulunamadi.
+CustomerNotActive: Pasif durumdaki musteri kredi basvurusu yapamaz.
+CreditTypeNotExists: Kredi turu bulunamadi.
+CreditTypeNotActive: Secilen kredi turu su anda aktif degil.
+CustomerTypeMismatch: Musteri tipi secilen kredi turu ile uyumlu degil.
+AmountOutOfRange: Talep edilen tutar secilen kredi turunun alt/ust limitleri disindadir.
+TermOutOfRange: Talep edilen vade secilen kredi turunun min/max vade araligi disindadir.
+InsufficientCreditScore: Musterinin kredi skoru bu kredi turu icin yetersizdir.
+PendingApplicationAlreadyExists: Bu musteri ve kredi turu icin halihazirda bekleyen bir basvuru mevcut.
+MonthlyInstallmentExceedsIncomeRatio: Aylik taksit tutari musterinin aylik gelirinin yuzde 50'sini asamaz.
+InvalidStatusForApproval: Yalnizca beklemede veya incelemede olan basvurular onaylanabilir.
+InvalidStatusForRejection: Yalnizca beklemede veya incelemede olan basvurular reddedilebilir.
+InvalidStatusForCancellation: Yalnizca beklemede olan basvurular iptal edilebilir.

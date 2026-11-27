@@ -1,0 +1,4 @@
+NotExists: User operation claim does not exist.
+AlreadyExists: User already has this operation claim.
+UserNotExists: Target user does not exist.
+OperationClaimNotExists: Target operation claim does not exist.

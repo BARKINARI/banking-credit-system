@@ -1,0 +1,14 @@
+NotExists: Credit application does not exist.
+CustomerNotExists: Customer does not exist.
+CustomerNotActive: Inactive customer cannot submit a credit application.
+CreditTypeNotExists: Credit type does not exist.
+CreditTypeNotActive: Selected credit type is currently not active.
+CustomerTypeMismatch: Customer type does not match the selected credit type.
+AmountOutOfRange: Requested amount is outside the allowed limits for this credit type.
+TermOutOfRange: Requested term is outside the allowed term range for this credit type.
+InsufficientCreditScore: Customer credit score is insufficient for this credit type.
+PendingApplicationAlreadyExists: A pending credit application already exists for this customer and credit type.
+MonthlyInstallmentExceedsIncomeRatio: Monthly installment cannot exceed 50 percent of the customer's monthly income.
+InvalidStatusForApproval: Only pending or under-review applications can be approved.
+InvalidStatusForRejection: Only pending or under-review applications can be rejected.
+InvalidStatusForCancellation: Only pending applications can be cancelled.

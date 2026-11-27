@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+logs/
+TestResults/
+*.nupkg
+appsettings.Local.json
+.env

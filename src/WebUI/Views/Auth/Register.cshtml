@@ -1,0 +1,66 @@
+@model RegisterViewModel
+@{
+    Layout = "_BlankLayout";
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/vendor/css/pages/page-auth.css" asp-append-version="true" />
+}
+
+<div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner">
+            <div class="card px-sm-6 px-0">
+                <div class="card-body">
+                    <div class="app-brand justify-content-center mb-6">
+                        <a href="/" class="app-brand-link gap-2">
+                            <span class="app-brand-logo demo">@await Html.PartialAsync("_Partials/_BrandLogo")</span>
+                            <span class="app-brand-text demo text-heading fw-bold fs-4">BankingCreditSystem</span>
+                        </a>
+                    </div>
+
+                    <h4 class="mb-1">Yeni Hesap Oluştur</h4>
+                    <p class="mb-6">Sistemde yeni kullanıcı hesabı tanımlayın.</p>
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <form asp-action="Register" method="post" class="mb-6">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-6">
+                            <label asp-for="Email" class="form-label">E-posta</label>
+                            <input asp-for="Email" class="form-control" placeholder="ornek@banka.com" autofocus />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-6 form-password-toggle">
+                            <label asp-for="Password" class="form-label">Şifre</label>
+                            <div class="input-group input-group-merge">
+                                <input asp-for="Password" class="form-control" placeholder="En az 8 karakter, büyük/küçük harf ve rakam" />
+                                <span class="input-group-text cursor-pointer"><i class="icon-base bx bx-hide"></i></span>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-6 form-password-toggle">
+                            <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
+                            <div class="input-group input-group-merge">
+                                <input asp-for="ConfirmPassword" class="form-control" />
+                                <span class="input-group-text cursor-pointer"><i class="icon-base bx bx-hide"></i></span>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <button class="btn btn-primary d-grid w-100" type="submit">Kayıt Ol</button>
+                    </form>
+
+                    <p class="text-center mb-0">
+                        <span>Zaten hesabınız var mı?</span>
+                        <a asp-action="Login"><span>Giriş yap</span></a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,6 @@
+NotExists: Kurumsal musteri bulunamadi.
+TaxNumberAlreadyExists: Bu vergi numarasi ile kayitli bir kurumsal musteri zaten mevcut.
+EmailAlreadyExists: Bu e-posta adresi ile kayitli bir musteri zaten mevcut.
+HasActiveCreditApplications: Bekleyen, incelemede veya onaylanmis kredi basvurusu bulunan musteri silinemez.
+LinkedUserNotExists: Musteri ile iliskilendirilmek istenen kullanici bulunamadi.
+UserAlreadyLinkedToAnotherCustomer: Bu kullanici halihazirda baska bir musteriye baglidir.

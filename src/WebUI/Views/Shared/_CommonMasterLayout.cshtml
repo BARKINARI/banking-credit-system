@@ -1,0 +1,35 @@
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["contentType"] = ViewData["container"] is string container && container == "container-xxl"
+        ? "layout-compact layout-menu-fixed"
+        : "";
+    string title = ViewData["Title"] as string ?? "Panel";
+}
+<!DOCTYPE html>
+<html lang="tr"
+      class="@(ViewData["navbarType"] as string) @(ViewData["menuFixed"] as string) @(ViewData["contentType"] as string)"
+      dir="ltr"
+      data-skin="default"
+      data-bs-theme="light"
+      data-assets-path='@((HttpContextAccessor.HttpContext?.Request.PathBase ?? "") + "/")'
+      data-template="vertical-menu-template-free">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>@title | BankingCreditSystem</title>
+    <link rel="icon" type="image/x-icon" href="~/img/favicon/favicon.ico" />
+
+    @await Html.PartialAsync("Sections/_Styles")
+    @RenderSection("VendorStyles", required: false)
+    @RenderSection("PageStyles", required: false)
+    @await Html.PartialAsync("Sections/_ScriptsIncludes")
+</head>
+<body>
+    @RenderBody()
+
+    @await Html.PartialAsync("Sections/_Scripts")
+    @RenderSection("VendorScripts", required: false)
+    <script src="~/js/main.js"></script>
+    @RenderSection("PageScripts", required: false)
+</body>
+</html>

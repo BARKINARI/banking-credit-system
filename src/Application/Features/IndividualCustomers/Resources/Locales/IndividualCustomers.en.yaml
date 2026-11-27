@@ -1,0 +1,7 @@
+NotExists: Individual customer does not exist.
+NationalIdentityAlreadyExists: An individual customer with this national identity already exists.
+EmailAlreadyExists: A customer with this email already exists.
+CustomerMustBeAdult: Individual customer must be at least 18 years old.
+HasActiveCreditApplications: A customer with pending, under-review, or approved credit applications cannot be deleted.
+LinkedUserNotExists: Target user to link with the customer does not exist.
+UserAlreadyLinkedToAnotherCustomer: This user is already linked to another customer.

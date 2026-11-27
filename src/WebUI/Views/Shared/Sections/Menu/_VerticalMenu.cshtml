@@ -1,0 +1,86 @@
+@{
+    string currentPath = ViewContext.HttpContext.Request.Path.Value ?? "/";
+    bool IsActive(string prefix) => currentPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+    bool IsDashboard = currentPath == "/" || IsActive("/Dashboard");
+}
+
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+    <div class="app-brand demo">
+        <a asp-controller="Dashboard" asp-action="Index" class="app-brand-link">
+            <span class="app-brand-logo demo">
+                @await Html.PartialAsync("_Partials/_BrandLogo")
+            </span>
+            <span class="app-brand-text demo menu-text fw-bold ms-2 fs-5">BankCredit</span>
+        </a>
+
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+            <i class="icon-base bx bx-chevron-left d-block d-xl-none align-middle"></i>
+        </a>
+    </div>
+
+    <div class="menu-divider mt-0"></div>
+    <div class="menu-inner-shadow"></div>
+
+    <ul class="menu-inner py-1">
+        <li class="menu-item @(IsDashboard ? "active" : "")">
+            <a asp-controller="Dashboard" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-home-smile"></i>
+                <div class="text-truncate">Gösterge Paneli</div>
+            </a>
+        </li>
+
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Müşteri Yönetimi</span>
+        </li>
+
+        <li class="menu-item @(IsActive("/IndividualCustomers") ? "active" : "")">
+            <a asp-controller="IndividualCustomers" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-user"></i>
+                <div class="text-truncate">Bireysel Müşteriler</div>
+            </a>
+        </li>
+
+        <li class="menu-item @(IsActive("/CorporateCustomers") ? "active" : "")">
+            <a asp-controller="CorporateCustomers" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-buildings"></i>
+                <div class="text-truncate">Kurumsal Müşteriler</div>
+            </a>
+        </li>
+
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Kredi Operasyonları</span>
+        </li>
+
+        <li class="menu-item @(IsActive("/CreditTypes") ? "active" : "")">
+            <a asp-controller="CreditTypes" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-category"></i>
+                <div class="text-truncate">Kredi Türleri</div>
+            </a>
+        </li>
+
+        <li class="menu-item @(currentPath.Equals("/CreditApplications/Calculate", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <a asp-controller="CreditApplications" asp-action="Calculate" class="menu-link">
+                <i class="menu-icon icon-base bx bx-calculator"></i>
+                <div class="text-truncate">Kredi Hesaplama</div>
+            </a>
+        </li>
+
+        <li class="menu-item @(IsActive("/CreditApplications") && !currentPath.Equals("/CreditApplications/Calculate", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <a asp-controller="CreditApplications" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-credit-card"></i>
+                <div class="text-truncate">Kredi Başvuruları</div>
+            </a>
+        </li>
+
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Sistem & Yetki</span>
+        </li>
+
+        <li class="menu-item @(IsActive("/Users") ? "active" : "")">
+            <a asp-controller="Users" asp-action="Index" class="menu-link">
+                <i class="menu-icon icon-base bx bx-shield-quarter"></i>
+                <div class="text-truncate">Kullanıcılar & Roller</div>
+            </a>
+        </li>
+    </ul>
+</aside>

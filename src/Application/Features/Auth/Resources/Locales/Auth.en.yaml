@@ -1,0 +1,4 @@
+UserDontExists: User does not exist.
+PasswordDontMatch: Password does not match.
+RefreshDontExists: Refresh token does not exist.
+InvalidRefreshToken: Invalid refresh token.

@@ -1,0 +1,14 @@
+@{
+    Layout = "_BlankLayout";
+    ViewData["Title"] = "Erişim Reddedildi";
+}
+<div class="container-xxl container-p-y text-center mt-10">
+    <div class="card mx-auto" style="max-width: 480px;">
+        <div class="card-body py-10">
+            <i class="icon-base bx bx-lock-alt text-danger mb-4" style="font-size: 3rem;"></i>
+            <h4 class="mb-2">Erişim Reddedildi</h4>
+            <p class="text-body-secondary mb-6">Bu sayfayı veya işlemi gerçekleştirmek için gerekli yetkiye sahip değilsiniz.</p>
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Gösterge Paneline Dön</a>
+        </div>
+    </div>
+</div>

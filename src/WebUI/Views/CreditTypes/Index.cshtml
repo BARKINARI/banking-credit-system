@@ -1,0 +1,64 @@
+@model PagedResponse<CreditTypeDto>
+@{
+    ViewData["Title"] = "Kredi Türleri";
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">Kredi Türleri</h5>
+            <small class="text-body-secondary">Toplam @Model.Count kredi ürünü</small>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="icon-base bx bx-plus me-1"></i>Yeni Kredi Türü
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Ad</th>
+                    <th>Segment</th>
+                    <th>Tutar Limiti</th>
+                    <th>Vade</th>
+                    <th>Baz Faiz</th>
+                    <th>Min. Skor</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-medium">@item.Name</div>
+                            <small class="text-body-secondary">@item.Description</small>
+                        </td>
+                        <td><span class="badge @(item.CustomerType == 1 ? "bg-label-primary" : "bg-label-info")">@item.CustomerTypeLabel</span></td>
+                        <td>@item.MinAmount.ToString("N0") – @item.MaxAmount.ToString("N0") ₺</td>
+                        <td>@item.MinTermMonths – @item.MaxTermMonths Ay</td>
+                        <td class="fw-medium">%@item.BaseInterestRate.ToString("N2")</td>
+                        <td>@item.MinCreditScore</td>
+                        <td>
+                            <span class="badge @(item.IsActive ? "bg-label-success" : "bg-label-secondary")">
+                                @(item.IsActive ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-icon btn-outline-primary me-1" title="Düzenle">
+                                <i class="icon-base bx bx-edit"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kredi türünü silmek istediğinize emin misiniz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-icon btn-outline-danger" title="Sil">
+                                    <i class="icon-base bx bx-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

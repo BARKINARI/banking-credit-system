@@ -1,0 +1,137 @@
+@model CalculateCreditViewModel
+@{
+    ViewData["Title"] = "Kredi Hesaplama Simülatörü";
+}
+
+<div class="row g-6">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="icon-base bx bx-calculator me-2 text-primary"></i>Kredi Hesapla</h5>
+            </div>
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <form asp-action="Calculate" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+                        <label asp-for="CreditTypeId" class="form-label">Kredi Türü</label>
+                        <select asp-for="CreditTypeId" class="form-select">
+                            @foreach (var ct in Model.CreditTypes)
+                            {
+                                <option value="@ct.Id">@ct.Name (%@ct.BaseInterestRate.ToString("N2") | @ct.MinAmount.ToString("N0")-@ct.MaxAmount.ToString("N0") ₺)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="RequestedAmount" class="form-label">Talep Edilen Tutar (₺)</label>
+                        <input asp-for="RequestedAmount" type="number" step="100" class="form-control" />
+                        <span asp-validation-for="RequestedAmount" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="RequestedTermMonths" class="form-label">Vade (Ay)</label>
+                        <input asp-for="RequestedTermMonths" type="number" class="form-control" />
+                        <span asp-validation-for="RequestedTermMonths" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-6">
+                        <label asp-for="CreditScore" class="form-label">Tahmini Kredi Skoru (0–1900)</label>
+                        <input asp-for="CreditScore" type="number" class="form-control" />
+                        <small class="text-body-secondary">Yüksek skor faiz indirimini otomatik uygular.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="icon-base bx bx-play-circle me-1"></i>Hesapla & Ödeme Planı Gör
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.Result is null)
+        {
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-12">
+                    <i class="icon-base bx bx-line-chart text-primary mb-3" style="font-size: 3.5rem;"></i>
+                    <h5>Kredi Simülasyonu</h5>
+                    <p class="text-body-secondary mb-0" style="max-width: 420px;">
+                        Soldaki formdan kredi türü, tutar, vade ve kredi skorunu seçerek anüite taksit tutarını ve aylık amortisman planını anında hesaplayabilirsiniz.
+                    </p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4 mb-6">
+                <div class="col-sm-6 col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <small class="text-body-secondary d-block">Aylık Faiz</small>
+                            <h5 class="mb-0 text-primary">%@Model.Result.AppliedInterestRate.ToString("N2")</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <small class="text-body-secondary d-block">Aylık Taksit</small>
+                            <h5 class="mb-0 text-success">@Model.Result.MonthlyInstallment.ToString("N2") ₺</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <small class="text-body-secondary d-block">Toplam Faiz</small>
+                            <h5 class="mb-0 text-warning">@Model.Result.TotalInterestAmount.ToString("N2") ₺</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <small class="text-body-secondary d-block">Toplam Geri Ödeme</small>
+                            <h5 class="mb-0">@Model.Result.TotalRepaymentAmount.ToString("N2") ₺</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Örnek Ödeme Planı — @Model.Result.CreditTypeName</h5>
+                    <a asp-action="Apply" class="btn btn-sm btn-primary">Başvuruya Geç</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Taksit #</th>
+                                <th>Vade Tarihi</th>
+                                <th class="text-end">Anapara</th>
+                                <th class="text-end">Faiz</th>
+                                <th class="text-end">Toplam Taksit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ins in Model.Result.InstallmentPreview)
+                            {
+                                <tr>
+                                    <td>@ins.InstallmentNumber</td>
+                                    <td>@ins.DueDate.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-end">@ins.PrincipalAmount.ToString("N2") ₺</td>
+                                    <td class="text-end">@ins.InterestAmount.ToString("N2") ₺</td>
+                                    <td class="text-end fw-medium">@ins.TotalAmount.ToString("N2") ₺</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>

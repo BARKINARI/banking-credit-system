@@ -1,0 +1,52 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="NArchitecture Core 2.0">
+    <PackageVersion Include="NArchitecture.Core.Application" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.CrossCuttingConcerns.Exception" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.CrossCuttingConcerns.Logging.Serilog.File" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Localization.Abstraction" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Localization.Resource.Yaml.DependencyInjection" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Localization.WebApi" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Mailing" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Mailing.MailKit" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Mediator" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Persistence" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Persistence.DependencyInjection" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Persistence.WebApi" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Security" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Security.DependencyInjection" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Security.WebApi.Swagger" Version="2.0.0" />
+    <PackageVersion Include="NArchitecture.Core.Test" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft and EF Core">
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Database and Third Party">
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="Moq" Version="4.21.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="Xunit.DependencyInjection" Version="12.0.1" />
+  </ItemGroup>
+</Project>

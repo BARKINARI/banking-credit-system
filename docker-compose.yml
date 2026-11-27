@@ -1,0 +1,85 @@
+services:
+  banking-credit-api:
+    build:
+      context: .
+      dockerfile: src/WebAPI/Dockerfile
+    container_name: banking-credit-api
+    image: banking-credit-api
+    restart: unless-stopped
+    ports:
+      - "5200:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - Swagger__Enabled=${SWAGGER_ENABLED:-true}
+      - ConnectionStrings__BaseDb=Host=postgres;Port=5432;Database=${POSTGRES_DB:-BankingCreditSystemDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      - ConnectionStrings__Redis=redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - banking-network
+
+  banking-credit-webui:
+    build:
+      context: .
+      dockerfile: src/WebUI/Dockerfile
+    container_name: banking-credit-webui
+    image: banking-credit-webui
+    restart: unless-stopped
+    ports:
+      - "5250:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - BankingApi__BaseUrl=http://banking-credit-api:8080
+    depends_on:
+      - banking-credit-api
+    networks:
+      - banking-network
+
+  postgres:
+    image: postgres:19-alpine
+    container_name: banking-credit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-BankingCreditSystemDb}
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-BankingCreditSystemDb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - banking-network
+
+  redis:
+    image: redis:8.8-alpine
+    container_name: banking-credit-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - banking-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  banking-network:
+    driver: bridge
