@@ -1,6 +1,12 @@
+using System.Net;
+using System.Text;
+using System.Threading.RateLimiting;
 using Application;
 using Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using NArchitecture.Core.CrossCuttingConcerns.Exception.WebApi.Extensions;
@@ -18,8 +24,26 @@ using WebAPI;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
+
+string? dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
+{
+    Directory.CreateDirectory(dataProtectionKeysPath);
+    builder
+        .Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
+        .SetApplicationName("BankingCreditSystem.WebAPI");
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+});
 
 MailSettings mailSettings =
     builder.Configuration.GetSection("MailSettings").Get<MailSettings>()
@@ -30,6 +54,15 @@ FileLogConfiguration fileLogConfiguration =
 TokenOptions tokenOptions =
     builder.Configuration.GetSection("TokenOptions").Get<TokenOptions>()
     ?? throw new InvalidOperationException("TokenOptions section cannot found in configuration.");
+
+if (string.IsNullOrWhiteSpace(tokenOptions.SecurityKey) || Encoding.UTF8.GetByteCount(tokenOptions.SecurityKey) < 64)
+{
+    throw new InvalidOperationException(
+        "TokenOptions:SecurityKey must be configured via environment variables / secrets and be at least 64 bytes (512 bits) for HMAC-SHA512."
+    );
+}
+
+builder.Services.Configure<AuthSettingsOptions>(builder.Configuration.GetSection("AuthSettings"));
 
 builder.Services.AddApplicationServices(tokenOptions);
 builder.Services.AddPersistenceServices(builder.Configuration);
@@ -44,12 +77,44 @@ builder
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
             ValidIssuer = tokenOptions.Issuer,
             ValidAudience = tokenOptions.Audience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = SecurityKeyHelper.CreateSecurityKey(tokenOptions.SecurityKey)
         };
     });
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(
+        "auth",
+        httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }
+            )
+    );
+
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 120,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }
+        )
+    );
+});
 
 string? redisConnection = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisConnection))
@@ -71,8 +136,10 @@ WebApiConfiguration webApiConfiguration =
 
 builder.Services.AddCors(opt =>
     opt.AddDefaultPolicy(policy =>
-        policy.WithOrigins(webApiConfiguration.AllowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
-    )
+    {
+        if (webApiConfiguration.AllowedOrigins.Length > 0)
+            policy.WithOrigins(webApiConfiguration.AllowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+    })
 );
 
 builder.Services.AddEndpointsApiExplorer();
@@ -104,6 +171,17 @@ builder.Services.AddSwaggerGen(opt =>
 
 WebApplication app = builder.Build();
 
+app.UseForwardedHeaders();
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
+
 app.ConfigureCustomExceptionMiddleware();
 
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
@@ -113,6 +191,11 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     {
         opt.DocExpansion(DocExpansion.None);
     });
+}
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
 }
 
 app.UseDbMigrationApplier();
@@ -127,6 +210,7 @@ if (adminSeed is { Enabled: true } && !string.IsNullOrWhiteSpace(adminSeed.Email
 
 app.UseResponseLocalization();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

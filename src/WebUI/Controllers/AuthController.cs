@@ -9,14 +9,17 @@ using WebUI.Services;
 namespace WebUI.Controllers;
 
 [AllowAnonymous]
-public class AuthController(IBankingApiClient apiClient) : Controller
+public class AuthController(IBankingApiClient apiClient, IConfiguration configuration) : Controller
 {
+    private bool AllowSelfRegistration => configuration.GetValue<bool>("AuthSettings:AllowSelfRegistration");
+
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Dashboard");
 
+        ViewData["AllowSelfRegistration"] = AllowSelfRegistration;
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
@@ -24,6 +27,7 @@ public class AuthController(IBankingApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model, CancellationToken ct)
     {
+        ViewData["AllowSelfRegistration"] = AllowSelfRegistration;
         if (!ModelState.IsValid)
             return View(model);
 
@@ -50,6 +54,9 @@ public class AuthController(IBankingApiClient apiClient) : Controller
     [HttpGet]
     public IActionResult Register()
     {
+        if (!AllowSelfRegistration)
+            return RedirectToAction(nameof(Login));
+
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Dashboard");
 
@@ -60,6 +67,9 @@ public class AuthController(IBankingApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken ct)
     {
+        if (!AllowSelfRegistration)
+            return RedirectToAction(nameof(Login));
+
         if (!ModelState.IsValid)
             return View(model);
 
@@ -103,7 +113,7 @@ public class AuthController(IBankingApiClient apiClient) : Controller
             new AuthenticationProperties
             {
                 IsPersistent = rememberMe,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(2)
+                ExpiresUtc = DateTimeOffset.UtcNow.AddHours(1)
             }
         );
     }

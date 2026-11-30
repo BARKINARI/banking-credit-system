@@ -16,16 +16,22 @@ Clean Architecture + CQRS mimarisiyle, **nArchitecture 2.0 (`.NET 10`)** çekird
 
 ## Hızlı Başlangıç
 
-1. **Docker üzerinden tüm sistemi (`banking-credit-webui` + `banking-credit-api` + `PostgreSQL 19` + `Redis 8.8`) başlatın:**
+1. **Ortam değişkenlerini hazırlayın (`.env`):**
+   ```bash
+   cp .env.example .env
+   ```
+   `.env` dosyasında `POSTGRES_PASSWORD`, `REDIS_PASSWORD` ve en az 64 karakterlik `JWT_SECURITY_KEY` değerlerini doldurun. İlk kurulumda varsayılan admin hesabı oluşturmak için tek seferlik `ADMIN_SEED_ENABLED=true` yapıp açılıştan sonra `false` yapın.
+
+2. **Docker üzerinden tüm sistemi (`banking-credit-webui` + `banking-credit-api` + `PostgreSQL 19` + `Redis 8.8`) başlatın:**
    ```bash
    docker compose up -d --build
    ```
    - **WebUI (Sneat MVC Admin Paneli):** `http://localhost:5250`
-   - **WebAPI & Swagger:** `http://localhost:5200/swagger` (Health: `http://localhost:5200/health`)
-   - **PostgreSQL 19:** `localhost:5435` (`BankingCreditSystemDb` / `postgres` / `postgres` — lokal PostgreSQL'in `5432` portuyla çakışmaması için `5435` portuna bağlanmıştır; bilgisayarınızdaki pgAdmin 4 ile doğrudan bağlanabilirsiniz)
-   - **Redis 8.8:** `localhost:6379`
+   - **WebAPI:** `http://127.0.0.1:5200` (Swagger canlıda varsayılan kapalıdır; açmak için `.env`'de `SWAGGER_ENABLED=true` yapabilirsiniz)
+   - **PostgreSQL 19:** `127.0.0.1:5435` (sadece lokal/sunucu içi erişim)
+   - **Redis 8.8:** `127.0.0.1:6379` (şifre korumalı, sadece lokal/sunucu içi erişim)
 
-2. **Alternatif olarak API'yi lokalde çalıştırmak isterseniz:**
+3. **Alternatif olarak geliştirme ortamında lokalde çalıştırmak isterseniz (`appsettings.Development.json` devreye girer):**
    ```bash
    dotnet run --project src/WebAPI
    ```

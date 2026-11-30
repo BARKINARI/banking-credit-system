@@ -19,7 +19,7 @@ public class UsersController(IBankingApiClient apiClient) : Controller
         >("api/OperationClaims?PageIndex=0&PageSize=100", ct);
         Task<ApiResult<PagedResponse<UserOperationClaimItemDto>>> userClaimsTask = apiClient.GetAsync<
             PagedResponse<UserOperationClaimItemDto>
-        >("api/UserOperationClaims?PageIndex=0&PageSize=200", ct);
+        >("api/UserOperationClaims?PageIndex=0&PageSize=100", ct);
 
         await Task.WhenAll(usersTask, claimsTask, userClaimsTask);
 

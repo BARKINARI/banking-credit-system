@@ -4,13 +4,16 @@ using Application.Features.Auth.Commands.Register;
 using Application.Features.Auth.Commands.RevokeToken;
 using Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using NArchitecture.Core.Application.Dtos;
 
 namespace WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController : BaseController
+[EnableRateLimiting("auth")]
+public class AuthController(IOptions<AuthSettingsOptions> authSettings) : BaseController
 {
     [HttpPost("Login")]
     public async Task<ActionResult<LoggedResponse.LoggedHttpResponse>> Login([FromBody] UserForLoginDto userForLoginDto)
@@ -27,6 +30,9 @@ public class AuthController : BaseController
     [HttpPost("Register")]
     public async Task<IActionResult> Register([FromBody] UserForRegisterDto userForRegisterDto)
     {
+        if (!authSettings.Value.AllowSelfRegistration)
+            return StatusCode(StatusCodes.Status403Forbidden, new { detail = "Yeni hesap kaydı sistem yöneticisi tarafından kapatılmıştır." });
+
         RegisterCommand registerCommand = new() { UserForRegisterDto = userForRegisterDto, IpAddress = GetIpAddress() };
         RegisteredResponse result = await Mediator.Send(registerCommand);
         SetRefreshTokenToCookie(result.RefreshToken);
@@ -49,7 +55,10 @@ public class AuthController : BaseController
     }
 
     [HttpPut("RevokeToken")]
-    public async Task<ActionResult<RevokedTokenResponse>> RevokeToken([FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] string? refreshToken)
+    public async Task<ActionResult<RevokedTokenResponse>> RevokeToken(
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)]
+        string? refreshToken
+    )
     {
         RevokeTokenCommand revokeTokenCommand = new()
         {

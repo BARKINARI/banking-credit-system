@@ -13,14 +13,8 @@ public abstract class BaseController : ControllerBase
             HttpContext.RequestServices.GetService<IMediator>()
             ?? throw new InvalidOperationException("IMediator cannot be retrieved from request services.");
 
-    protected string GetIpAddress()
-    {
-        string ipAddress = Request.Headers.ContainsKey("X-Forwarded-For")
-            ? Request.Headers["X-Forwarded-For"].ToString()
-            : HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString()
-                ?? "127.0.0.1";
-        return ipAddress;
-    }
+    protected string GetIpAddress() =>
+        HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "127.0.0.1";
 
     protected Guid GetUserIdFromRequest()
     {

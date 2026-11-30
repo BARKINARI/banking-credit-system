@@ -7,13 +7,25 @@ services:
     image: banking-credit-api
     restart: unless-stopped
     ports:
-      - "5200:8080"
+      - "127.0.0.1:5200:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
-      - Swagger__Enabled=${SWAGGER_ENABLED:-true}
-      - ConnectionStrings__BaseDb=Host=postgres;Port=5432;Database=${POSTGRES_DB:-BankingCreditSystemDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
-      - ConnectionStrings__Redis=redis:6379
+      - Swagger__Enabled=${SWAGGER_ENABLED:-false}
+      - AuthSettings__AllowSelfRegistration=${ALLOW_SELF_REGISTRATION:-false}
+      - TokenOptions__SecurityKey=${JWT_SECURITY_KEY:?JWT_SECURITY_KEY must be set in .env (minimum 64 characters)}
+      - TokenOptions__AccessTokenExpiration=${JWT_ACCESS_TOKEN_MINUTES:-15}
+      - WebAPIConfiguration__AllowedOrigins__0=${ALLOWED_ORIGIN:-http://localhost:5250}
+      - AllowedHosts=${API_ALLOWED_HOSTS:-*}
+      - AdminSeed__Enabled=${ADMIN_SEED_ENABLED:-false}
+      - AdminSeed__Email=${ADMIN_SEED_EMAIL:-}
+      - AdminSeed__Password=${ADMIN_SEED_PASSWORD:-}
+      - DataProtection__KeysPath=/app/dataprotection-keys
+      - ConnectionStrings__BaseDb=Host=postgres;Port=5432;Database=${POSTGRES_DB:-BankingCreditSystemDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      - ConnectionStrings__Redis=redis:6379,password=${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    volumes:
+      - api_dataprotection_keys:/app/dataprotection-keys
+      - api_logs:/app/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -35,6 +47,11 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
       - BankingApi__BaseUrl=http://banking-credit-api:8080
+      - AuthSettings__AllowSelfRegistration=${ALLOW_SELF_REGISTRATION:-false}
+      - AllowedHosts=${WEBUI_ALLOWED_HOSTS:-*}
+      - DataProtection__KeysPath=/app/dataprotection-keys
+    volumes:
+      - webui_dataprotection_keys:/app/dataprotection-keys
     depends_on:
       - banking-credit-api
     networks:
@@ -46,10 +63,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       POSTGRES_DB: ${POSTGRES_DB:-BankingCreditSystemDb}
     ports:
-      - "5435:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -64,8 +81,11 @@ services:
     image: redis:8.8-alpine
     container_name: banking-credit-redis
     restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -79,6 +99,9 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  api_dataprotection_keys:
+  api_logs:
+  webui_dataprotection_keys:
 
 networks:
   banking-network:
